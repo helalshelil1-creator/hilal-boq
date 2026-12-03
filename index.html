@@ -1,40 +1,771 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مقايسة التيار الخفيف - النقيب جروب</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f172a;color:#e5e7eb;line-height:1.6}
-header{padding:16px;background:#1e293b;border-bottom:3px solid #f59e0b}
-h1{margin:0;font-size:19px}small{color:#94a3b8}
-.warn{margin:12px;padding:12px;border:2px solid #f59e0b;background:#422006;color:#fde68a;border-radius:10px;font-size:14px}
-.bar{display:flex;gap:8px;padding:0 12px;flex-wrap:wrap}
-button{font:inherit;border:0;border-radius:8px;padding:9px 12px;background:#334155;color:#e5e7eb;cursor:pointer}
-button.on{background:#f59e0b;color:#111;font-weight:bold}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px;-webkit-overflow-scrolling:touch}
-.tabs button{white-space:nowrap}
-.card{margin:10px 12px;padding:12px;background:#1e293b;border-radius:12px}
-.card .no{color:#f59e0b;font-weight:bold}.card p{margin:4px 0 8px;font-size:14px;overflow-wrap:anywhere}
-.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid #334155;padding-top:6px;margin-top:6px}
-.row b{color:#fff}
-.tot{margin:12px;padding:14px;background:#14532d;border-radius:12px;font-weight:bold;display:flex;justify-content:space-between}
-.sec{margin:12px;font-weight:bold;font-size:16px}
-footer{padding:16px;color:#94a3b8;font-size:12px}
-</style></head><body>
-<header><h1>مقايسة التيار الخفيف</h1><small>النقيب جروب - مشروع صواري - المجمع الإداري التجاري</small></header>
-<div class="warn">أسعار مؤقتة وتقديرية (متوسط أسعار السوق، توريد وتركيب، بدون ضريبة وبدون مصاريف أو ربح). لم تصل عروض أسعار من الموردين بعد، وليست أسعاراً نهائية. بند 10-9 (الكابلات والمواسير) مقطوعية مؤقتة وقد يتداخل مع 10-1 وقراره لم يُحسم.</div>
-<div class="bar"><button id="q1" class="on">الكميات حسب الرسومات</button><button id="q2">الكميات الأصلية</button></div>
-<div class="tabs" id="tabs"></div><div id="list"></div><div class="tot"><span>الإجمالي الكلي (مؤقت)</span><span id="grand"></span></div>
-<footer>الأسعار بالجنيه المصري. الإجمالي الكلي يشمل كل الأقسام. الصفحة للمراجعة الداخلية.</footer>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1"><title>مقايسة التيار الخفيف - النقيب جروب</title><style>
+:root{
+  --navy:#0f2744;--navy-2:#16375c;--gold:#c9a227;--gold-l:#e8c766;
+  --red:#b3261e;--green:#1b7a4b;--bg:#eef1f5;--card:#fff;--line:#d7dde5;
+  --txt:#1c2530;--muted:#5b6b7d;
+  --copper:#b87333;--copper-l:#e8c766;--copper-d:#8a5a2b;
+  --gold-bg:#fdf5dd;--gold-bg-dark:#fcefc7;--gold-bg-hover:#fce4a8;
+  --shadow:0 6px 24px rgba(15,39,68,.10);
+  --shadow-hover:0 15px 35px rgba(15,39,68,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #eef1f5; }
+::-webkit-scrollbar-thumb { background: var(--navy); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+body{font-family:'Lora','Amiri','Noto Naskh Arabic','Noto Color Emoji',serif;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;padding-bottom:80px;overflow-x:hidden}
+
+/* ===== العلامة المائية ===== */
+.watermark {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+    width: 80vmin; height: 80vmin; opacity: 0.06;
+    pointer-events: none; z-index: 0;
+    background-image: url('watermark.webp');
+    background-repeat: no-repeat; background-position: center; background-size: contain;
+    mix-blend-mode: multiply;
+    animation: watermarkPulse 10s ease-in-out infinite;
+}
+@keyframes watermarkPulse {
+    0% { opacity: 0.05; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+    50% { opacity: 0.11; transform: translate(-50%, -50%) rotate(-12deg) scale(1.04); }
+    100% { opacity: 0.05; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+}
+
+.wrap{max-width:1280px;margin:0 auto;padding:26px 18px;position:relative;z-index:1}
+
+/* ===== HERO SECTION ===== */
+.hero {
+    position: relative;
+    background: linear-gradient(135deg, #0c1e35 0%, #16375c 45%, #1e4a73 75%, #16375c 100%);
+    border-radius: 20px;
+    padding: 30px 25px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(10, 26, 46, .45), inset 0 0 60px rgba(201,162,39,.05);
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 260px;
+    border: 1px solid rgba(201,162,39,.15);
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(201,162,39,.18), transparent 70%);
+    border-radius: 50%;
+    animation: heroGlow 8s ease-in-out infinite;
+}
+.hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60%; left: -10%;
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(184,115,51,.15), transparent 70%);
+    border-radius: 50%;
+    animation: heroGlow 10s ease-in-out infinite reverse;
+}
+@keyframes heroGlow {
+    0%, 100% { transform: scale(1) translate(0, 0); opacity: .8; }
+    50% { transform: scale(1.15) translate(20px, -20px); opacity: 1; }
+}
+
+.hero-content {
+    flex: 1;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+/* ===== شعار الهيرو ===== */
+.hero-logo-badge {
+    display: inline-block;
+    width: 240px;
+    height: 240px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 3;
+    transition: transform 0.4s ease;
+    filter: drop-shadow(0 12px 30px rgba(0,0,0,.6));
+}
+.hero-logo-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 25px rgba(201,162,39,.35));
+    transition: transform 0.4s ease, filter 0.4s ease;
+}
+.hero-logo-badge:hover {
+    transform: scale(1.05);
+}
+.hero-logo-badge:hover img {
+    filter: drop-shadow(0 0 35px rgba(201,162,39,.6));
+}
+
+.hero-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+.hero-title span {
+    background: linear-gradient(135deg, var(--gold), var(--copper-l), #f5d98a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.hero-subtitle {
+    font-size: 14px;
+    color: #a8c0d8;
+    margin-bottom: 18px;
+    line-height: 1.7;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ===== 11 أيقونة (بدون نصوص) ===== */
+.hero-icons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    position: relative;
+    z-index: 2;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.hero-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 65px;
+    transition: all .4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation: iconPulse 3s ease-in-out infinite;
+    position: relative;
+    cursor: pointer;
+}
+.hero-icon:nth-child(1) { animation-delay: 0s; }
+.hero-icon:nth-child(2) { animation-delay: 0.2s; }
+.hero-icon:nth-child(3) { animation-delay: 0.4s; }
+.hero-icon:nth-child(4) { animation-delay: 0.6s; }
+.hero-icon:nth-child(5) { animation-delay: 0.8s; }
+.hero-icon:nth-child(6) { animation-delay: 1.0s; }
+.hero-icon:nth-child(7) { animation-delay: 1.2s; }
+.hero-icon:nth-child(8) { animation-delay: 1.4s; }
+.hero-icon:nth-child(9) { animation-delay: 1.6s; }
+.hero-icon:nth-child(10) { animation-delay: 1.8s; }
+.hero-icon:nth-child(11) { animation-delay: 2.0s; }
+
+@keyframes iconPulse {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+.hero-icon:hover {
+    transform: translateY(-8px) scale(1.05);
+}
+.hero-icon img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    transition: transform .3s ease, filter .3s ease;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.5));
+}
+.hero-icon:hover img {
+    filter: drop-shadow(0 6px 15px rgba(201,162,39,.8));
+    transform: scale(1.12);
+}
+
+/* ===== Scroll Reveal ===== */
+.reveal { opacity: 0; transform: translateY(40px); transition: all 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+.reveal.active { opacity: 1; transform: translateY(0); }
+
+/* ===== COPPER BRAND TAG ===== */
+.brand-tag {
+    display: inline-block;
+    padding: 3px 12px;
+    margin: 0 3px;
+    border: 2px solid var(--copper);
+    border-radius: 50px;
+    background: linear-gradient(135deg, #fbf1e0, #e8d0a8);
+    color: var(--copper-d);
+    font-weight: 800;
+    font-size: 11.5px;
+    box-shadow: 0 2px 6px rgba(184,115,51,.25), inset 0 1px 2px rgba(255,255,255,.6);
+    transition: all .3s ease;
+    white-space: nowrap;
+    line-height: 1.6;
+    cursor: pointer;
+}
+.brand-tag:hover, .brand-tag:active {
+    transform: scale(1.08);
+    box-shadow: 0 4px 12px rgba(184,115,51,.45);
+    background: linear-gradient(135deg, #fff8ec, #f0d9b5);
+}
+
+/* ===== Qty buttons ===== */
+.qty-cell { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.qty-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 0; cursor: pointer;
+    font-weight: 900; font-size: 16px; line-height: 1;
+    display: grid; place-items: center;
+    transition: all .2s ease;
+    font-family: inherit;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,.1);
+}
+.qty-btn.minus { background: linear-gradient(135deg, #f5c6c2, #e8a09b); color: #7a1e17; }
+.qty-btn.minus:hover, .qty-btn.minus:active { background: linear-gradient(135deg, #e8a09b, #d8837c); transform: scale(1.15); }
+.qty-btn.plus { background: linear-gradient(135deg, #b8e0c2, #8dcc9d); color: #0f4a25; }
+.qty-btn.plus:hover, .qty-btn.plus:active { background: linear-gradient(135deg, #8dcc9d, #6bbd80); transform: scale(1.15); }
+.qty-value {
+    display: inline-block; min-width: 50px;
+    font-weight: 800; font-variant-numeric: tabular-nums;
+    color: var(--navy); text-align: center;
+    background: #f3f6fa; border-radius: 8px;
+    padding: 4px 10px; font-size: 14px;
+    border: 1px solid #e2e8f0;
+    transition: all .2s;
+}
+.qty-value.flash { background: #fff3cd; border-color: #f0dfa8; }
+
+/* ===== Total Currency Label ===== */
+.total-currency {
+    display: inline-block;
+    background: #eef1f5;
+    border: 1px solid #d7dde5;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-right: 4px;
+    font-weight: 700;
+}
+
+.toolbar{position:fixed;bottom:22px;left:50%;transform:translate(-50%, 20px);display:flex;gap:10px;z-index:999;background:rgba(15,39,68,.94);padding:10px 14px;border-radius:60px;box-shadow:0 10px 30px rgba(0,0,0,.28);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)}
+.toolbar.visible{opacity:1;transform:translate(-50%, 0);pointer-events:auto}
+.toolbar button{font-family:inherit;font-size:14px;font-weight:700;border:0;cursor:pointer;border-radius:40px;padding:10px 22px;transition:.3s;display:flex;align-items:center;gap:7px}
+.btn-print{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#2b2200}
+.btn-print:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 25px rgba(201,162,39,.55)}
+.btn-top{background:rgba(255,255,255,.12);color:#fff}
+.btn-top:hover{background:rgba(255,255,255,.28);transform:translateY(-3px)}
+
+.section{margin-top:30px}
+
+.contractor-strip{margin:18px auto 0;max-width:900px;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;text-align:center;font-size:16.5px;font-weight:800;line-height:1.9;padding:16px 22px;border-radius:14px;box-shadow:var(--shadow);border-bottom:3px solid var(--gold)}
+.contractor-strip strong{color:var(--gold-l);font-weight:900}
+@media (max-width:480px){.contractor-strip{font-size:14px;padding:13px 14px;margin:14px 10px 0}}
+.sec-sup{display:inline-block;font-size:10.5px;font-weight:800;background:#fff;border:1.5px solid var(--copper,#b8860b);color:var(--copper-d,#8a6508);padding:3px 12px;border-radius:30px;cursor:pointer;white-space:nowrap;vertical-align:middle}
+.sec-sup.si{background:linear-gradient(135deg,#f5c542,#e0a92c);color:#1a1a1a;border-color:#e0a92c}
+.sec-head{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,var(--navy),var(--navy-2));color:#fff;border-radius:14px 14px 0 0;padding:14px 20px;box-shadow:var(--shadow)}
+.sec-num{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:linear-gradient(135deg,var(--gold),#93731a);color:#17130a;display:grid;place-items:center;font-weight:900;font-size:15px}
+.sec-head h3{font-size:17px;font-weight:800;flex:1}
+.sec-head .tag{font-size:11.5px;font-weight:700;background:rgba(255,255,255,.14);padding:5px 13px;border-radius:30px;border:1px solid rgba(255,255,255,.2)}
+.sec-body{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .4s ease}
+.sec-body:hover { box-shadow: var(--shadow-hover); }
+.sec-body.pad{padding:22px}
+
+/* ===== FIXED TABLE LAYOUT ===== */
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.6px;
+    table-layout: fixed;
+    min-width: 900px;
+}
+thead th{
+    background:#f3f6fa;
+    color:var(--navy);
+    font-weight:800;
+    font-size:12.8px;
+    text-align:center;
+    padding:14px 9px;
+    border-bottom:2px solid var(--line);
+    white-space:nowrap;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+/* ===== رأس الجدول - تمييز عمود "البيان" ===== */
+thead th.desc-header {
+    background: linear-gradient(135deg, #fdf5dd, #fce4a8);
+    color: var(--copper-d);
+    font-weight: 900;
+    border-bottom: 3px solid var(--copper);
+    border-right: 4px solid var(--copper);
+}
+thead th.value-header {
+    background: linear-gradient(135deg, #e8f0fa, #d4e4f5);
+    color: var(--navy);
+    font-weight: 800;
+}
+
+tbody td{padding:12px 9px;border-bottom:1px solid #eaeef3;text-align:center;vertical-align:middle;transition:background .2s}
+tbody tr:nth-child(even){background:#fafcfe}
+tbody tr:hover{background:#f0f6ff}
+tbody td.desc{text-align:right;font-weight:600;color:var(--navy)}
+tbody td.spec{text-align:right;font-size:12.6px;color:var(--muted);font-weight:400}
+tbody td.money{font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
+tbody td.total{font-weight:900;color:var(--green);background:#f2fbf6;font-size:14.5px}
+tfoot td{background:linear-gradient(90deg,#0f2744,#1b4470);color:#fff;font-weight:800;font-size:14.5px;padding:16px 12px}
+tfoot td.money{color:var(--gold-l)}
+
+/* ===== تنسيق خلايا عمود "البيان" المميز ===== */
+tbody td.desc {
+    text-align: right;
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--gold-bg);
+    border-right: 4px solid var(--copper);
+}
+tbody tr:nth-child(even) td.desc {
+    background: var(--gold-bg-dark);
+}
+tbody tr:hover td.desc {
+    background: var(--gold-bg-hover);
+}
+
+/* تنسيق خلايا عمود "القيمة" */
+tbody td.spec {
+    background: #f8fbfe;
+}
+tbody tr:nth-child(even) td.spec {
+    background: #eef5fb;
+}
+
+.sum-wrap{display:grid;grid-template-columns:1.35fr .9fr;gap:22px}
+@media(max-width:900px){.sum-wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;transition:all .4s ease}
+.card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); border-color: var(--gold); }
+.card-head{background:linear-gradient(90deg,var(--navy),var(--navy-2));color:#fff;padding:13px 20px;font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:10px}
+.card-head .dot{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:11px 20px;border-bottom:1px solid #eef1f5;font-size:14px}
+.sum-row:nth-child(even){background:#fafcfe}
+.sum-row .lbl{display:flex;align-items:center;gap:10px;font-weight:600}
+.sum-row .n{width:26px;height:26px;border-radius:8px;background:#e9eef5;color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0}
+.sum-row .val{font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;color:var(--navy);transition: color .3s}
+.sum-row .val.flash { color: var(--red); transform: scale(1.1); }
+.grand{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(90deg,#0f2744,#1b4470);color:#fff;font-weight:800;font-size:16px}
+.grand .val{color:var(--gold-l);font-size:19px;font-variant-numeric:tabular-nums;direction:ltr}
+.grand.vat{background:#16375c;font-size:14.5px}
+.grand.vat .val{font-size:16px;color:#fff}
+.grand.final{background:linear-gradient(90deg,#8a6d10,#c9a227);color:#1a1503;font-size:17px;box-shadow: 0 0 20px rgba(201,162,39,0.6); animation: glow 3s infinite alternate;}
+@keyframes glow {
+    from { box-shadow: 0 0 10px rgba(201,162,39,0.4); }
+    to { box-shadow: 0 0 25px rgba(201,162,39,0.8); }
+}
+.grand.final .val{color:#1a1503;font-size:21px}
+
+.notes{list-style:none;counter-reset:n}
+.notes li{counter-increment:n;position:relative;padding:11px 52px 11px 18px;border-bottom:1px solid #eef1f5;font-size:14px;transition:background .2s}
+.notes li:nth-child(even){background:#fafcfe}
+.notes li:hover { background: #f0f6ff; padding-right: 60px; }
+.notes li::before{content:counter(n);position:absolute;right:16px;top:50%;transform:translateY(-50%);width:25px;height:25px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;transition:.3s}
+.notes li:hover::before { background: var(--gold); color: var(--navy); }
+
+.sign-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:26px 20px 30px}
+.sign{border:1.5px dashed #b9c4d2;border-radius:12px;padding:18px;text-align:center;background:#fbfcfe;transition:all .4s ease}
+.sign:hover { border-color: var(--gold); background: #fffdf5; transform: translateY(-5px); }
+.sign h5{font-size:14px;color:var(--navy);font-weight:800;margin-bottom:6px}
+.sign .who{font-size:13.5px;font-weight:700;color:var(--gold);background:#fdf5dd;border:1px solid #eddc9f;border-radius:30px;padding:4px 12px;display:inline-block;margin-top:4px}
+.sign .role{font-size:12.5px;color:var(--muted);margin-top:8px}
+.sign .line{margin-top:34px;border-top:1.5px solid #8e9cad;padding-top:8px;font-size:12px;color:var(--muted)}
+
+/* ===== Brand Modal ===== */
+.brand-modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15,39,68,.75);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn .3s ease;
+}
+.brand-modal-overlay.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.brand-modal {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 70px rgba(0,0,0,.4);
+    animation: slideUp .35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(40px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+.brand-modal-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color: #fff;
+    padding: 18px 22px;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.brand-modal-header h3 { font-size: 17px; font-weight: 800; }
+.brand-modal-header h3 span { color: var(--copper-l); }
+.brand-modal-close {
+    background: rgba(255,255,255,.15);
+    border: 0;
+    color: #fff;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    display: grid; place-items: center;
+    transition: .25s;
+    font-family: inherit;
+}
+.brand-modal-close:hover { background: rgba(255,255,255,.3); transform: rotate(90deg); }
+
+.brand-modal-body { padding: 20px 22px 24px; }
+
+.brand-modal-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eef1f5;
+}
+
+.brand-list { list-style: none; display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
+.brand-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border: 2px solid #eef1f5;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all .3s ease;
+    background: #fbfcfe;
+    gap: 12px;
+}
+.brand-item:hover {
+    border-color: var(--copper);
+    background: #fdf8f0;
+    transform: translateX(-4px);
+    box-shadow: 0 6px 18px rgba(184,115,51,.15);
+}
+.brand-item.selected {
+    border-color: var(--green);
+    background: #f0faf4;
+    box-shadow: 0 0 0 3px rgba(27,122,75,.15);
+}
+.brand-item .brand-name {
+    font-weight: 800;
+    color: var(--navy);
+    font-size: 14.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.brand-item .brand-name .rank-badge {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--copper), #d4a05e);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+}
+.brand-item .brand-price {
+    font-weight: 800;
+    color: var(--green);
+    font-size: 15px;
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    text-align: left;
+}
+.brand-item .brand-price .currency { font-size: 11px; color: var(--muted); font-weight: 600; }
+.brand-item .compat-badge {
+    flex-basis: 100%;
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: #fdf5dd;
+    border: 1px solid #eddc9f;
+    border-radius: 8px;
+    color: #8a6d1a;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.8;
+    direction: rtl;
+    text-align: right;
+}
+
+.brand-modal-note {
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: #fdf5dd;
+    border: 1px solid #eddc9f;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #6d5a12;
+    line-height: 1.6;
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:768px){
+  body{font-size:15px;padding-bottom:100px;line-height:1.8}
+  .wrap{padding:10px 8px}
+  .hero{padding:22px 14px;border-radius:16px;min-height:auto;margin-bottom:18px}
+  .hero-logo-badge{width:170px;height:170px;margin-bottom:14px}
+  .hero-title{font-size:19px;line-height:1.5;margin-bottom:6px}
+  .hero-subtitle{font-size:12.5px;line-height:1.65;margin-bottom:14px}
+  .hero-icons{gap:8px;margin-top:10px}
+  .hero-icon{width:58px}
+  .hero-icon img{width:42px;height:42px}
+  .section{margin-top:18px}
+  .sec-head{padding:12px 14px;gap:10px;border-radius:12px 12px 0 0;flex-wrap:nowrap}
+  .sec-num{width:34px;height:34px;font-size:13px;border-radius:9px;flex-shrink:0}
+  .sec-head h3{font-size:13.5px;line-height:1.4;font-weight:800}
+  .sec-head .tag{display:none}
+  .sec-body{border-radius:0 0 12px 12px}
+  .sec-body.pad{padding:14px}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .tbl-scroll::-webkit-scrollbar{height:6px}
+  .tbl-scroll::-webkit-scrollbar-thumb{background:var(--navy);border-radius:3px}
+  table{font-size:12.5px;min-width:850px}
+  thead th{font-size:11.5px;padding:11px 8px;line-height:1.4}
+  tbody td{padding:11px 8px;font-size:12.5px}
+  tbody td.desc{font-size:12.5px;font-weight:700;line-height:1.55;border-right: 3px solid var(--copper);}
+  tbody td.spec{font-size:11.5px;line-height:1.6}
+  tbody td.total{font-size:13px}
+  tfoot td{font-size:13px;padding:13px 10px}
+  .brand-tag{font-size:10.5px;padding:3px 10px;font-weight:800}
+  .qty-btn{width:30px;height:30px;font-size:15px}
+  .qty-value{min-width:40px;font-size:13px;padding:4px 8px}
+  .qty-cell{gap:4px}
+  .total-currency{font-size:9px;padding:1px 4px;margin-right:2px;margin-top:2px;display:inline-block}
+  .sum-wrap{gap:14px}
+  .card-head{font-size:14px;padding:12px 15px;line-height:1.5}
+  .sum-row{padding:11px 14px;font-size:13.5px;gap:8px;line-height:1.5}
+  .sum-row .n{width:24px;height:24px;font-size:11px}
+  .sum-row .lbl{gap:8px;font-weight:700}
+  .sum-row .val{font-size:13.5px}
+  .grand{font-size:14px;padding:14px 15px;line-height:1.5}
+  .grand .val{font-size:16px}
+  .grand.vat{font-size:13px}
+  .grand.vat .val{font-size:14.5px}
+  .grand.final{font-size:14.5px}
+  .grand.final .val{font-size:18px}
+  .notes li{font-size:13px;padding:11px 46px 11px 14px;line-height:1.75}
+  .notes li::before{width:24px;height:24px;font-size:11px;right:13px}
+  .sign-grid{grid-template-columns:1fr;padding:18px 14px 22px;gap:14px}
+  .sign{padding:18px 16px}
+  .sign .line{margin-top:30px}
+  .sign h5{font-size:14.5px}
+  .sign .who{font-size:13.5px;padding:5px 14px}
+  .sign .role{font-size:12.5px}
+  .toolbar{bottom:12px;left:10px;right:10px;transform:translate(0, 20px);width:auto;padding:8px 9px;gap:8px;justify-content:center;border-radius:40px}
+  .toolbar.visible{transform:translate(0, 0)}
+  .toolbar button{font-size:12.5px;padding:10px 14px;flex:1;justify-content:center;white-space:nowrap}
+  .toolbar button .lbl-full{display:none}
+  .watermark{width:130vmin;height:130vmin;opacity:.04}
+  .brand-modal-overlay{padding:12px}
+  .brand-modal{border-radius:16px;max-height:90vh}
+  .brand-modal-header{padding:15px 18px;border-radius:16px 16px 0 0}
+  .brand-modal-header h3{font-size:14px;line-height:1.5;padding-left:40px}
+  .brand-modal-close{width:32px;height:32px;font-size:18px}
+  .brand-modal-body{padding:16px 18px 20px}
+  .brand-modal-subtitle{font-size:12.5px;line-height:1.7}
+  .brand-item{padding:14px 14px;gap:10px;border-radius:12px;flex-wrap:wrap}
+  .brand-item .brand-name{font-size:13.5px;gap:7px}
+  .brand-item .brand-name .rank-badge{width:24px;height:24px;font-size:11px}
+  .brand-item .brand-price{font-size:14px;font-weight:900}
+  .brand-modal-note{font-size:11.5px;line-height:1.7;padding:10px 12px}
+}
+
+@media(max-width:500px){
+  .hero-logo-badge{width:150px;height:150px}
+  .hero-icon{width:52px}
+  .hero-icon img{width:38px;height:38px}
+  .hero-icons{gap:5px}
+}
+
+@media(max-width:400px){
+  body{font-size:14px}
+  .hero-title{font-size:16px}
+  .hero-subtitle{font-size:12px}
+  .hero-logo-badge{width:130px;height:130px}
+  .hero-icon{width:46px}
+  .hero-icon img{width:34px;height:34px}
+  .hero-icons{gap:4px}
+  .sec-head h3{font-size:12.5px}
+  .sum-row{font-size:12.5px}
+  .sum-row .val{font-size:12.5px}
+  .toolbar button{font-size:11.5px;padding:9px 10px}
+  .grand{font-size:13px}
+  .grand .val{font-size:15px}
+  .grand.final .val{font-size:17px}
+  tbody td.desc{border-right: 2px solid var(--copper);}
+}
+
+/* ===== PRINT ===== */
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:10.5pt;padding:0}
+  .toolbar{display:none!important}
+  .wrap{max-width:100%;padding:0}
+  .hero{box-shadow:none;border-radius:0;padding:18px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .section{break-inside:avoid;margin-top:14px}
+  .sec-head,.card-head,.grand,tfoot td,thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table{font-size:9pt;min-width:0}
+  thead th{font-size:8.5pt;padding:7px 5px}
+  tbody td{padding:6px 5px}
+  tbody tr{break-inside:avoid}
+  .sum-wrap{grid-template-columns:1fr}
+  .sign-grid{grid-template-columns:repeat(3,1fr)}
+  .hero::before, .hero::after{display:none}
+  .hero-icon{animation:none!important}
+  .no-print{display:none!important}
+  .sec-body.pad{padding:12px}
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .watermark { animation: none !important; opacity: 0.05 !important; transform: translate(-50%, -50%) rotate(-12deg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card, .sign { transition: none !important; transform: none !important; box-shadow: none !important; }
+  .grand.final { animation: none !important; box-shadow: none !important; }
+  .qty-btn { display: none !important; }
+  .brand-tag { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .brand-modal-overlay { display: none !important; }
+  .total-currency { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  tbody td.desc { background: #fdf5dd !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; border-right: 4px solid var(--copper); }
+  thead th.desc-header { background: #fce4a8 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+
+</style><style id="hiilal-fonts">
+
+
+
+
+
+
+
+
+
+
+
+@font-face{font-family:'Amiri';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/amiri-400.woff2) format('woff2')}
+@font-face{font-family:'Amiri';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/amiri-700.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-weight:400 700;font-style:normal;font-display:swap;src:url(fonts/lora.woff2) format('woff2')}
+:root{--font-display:'Lora','Amiri','Noto Naskh Arabic','Noto Color Emoji',serif;--font-body:'Lora','Amiri','Noto Naskh Arabic','Noto Color Emoji',serif}
+html body,html body *{font-family:'Lora','Amiri','Noto Naskh Arabic','Noto Color Emoji',serif !important}
+html body{font-weight:500}
+
+/* ===== إخفاء البنود والأقسام ===== */
+tr.row-hidden,.section.sec-hidden,.sum-row.sum-hidden{display:none!important}
+tbody tr[data-price]{-webkit-touch-callout:none}
+tbody tr[data-price] td.desc,tbody tr[data-price] td.spec{-webkit-user-select:none;user-select:none}
+.sec-head{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.hide-btn{display:none;font-family:inherit;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:30px;padding:4px 12px;cursor:pointer}
+.row-x{display:none;font-family:inherit;border:0;background:#fde8e8;color:#b42318;border-radius:50%;width:20px;height:20px;line-height:20px;font-size:12px;padding:0;cursor:pointer;margin-top:4px}
+@media (hover:hover) and (pointer:fine){.hide-btn{display:inline-block}tbody tr[data-price]:hover .row-x{display:inline-block}}
+
+#hideToast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#0f2744;color:#fff;border-radius:40px;padding:10px 16px;z-index:1200;display:none;align-items:center;gap:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw}
+#hideToast button{font-family:inherit;border:0;background:#c9a227;color:#2b2200;border-radius:30px;padding:5px 14px;font-weight:700;cursor:pointer}
+#hiddenPanel{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:1300;display:none;align-items:flex-end;justify-content:center}
+#hiddenPanel.open{display:flex}
+#hiddenPanel .hp{background:#fff;width:100%;max-width:560px;max-height:75vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+#hiddenPanel h4{margin:0 0 10px;font-size:15px;color:#0f2744}
+#hiddenPanel .hi{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;font-size:13px}
+#hiddenPanel .hi button,#hiddenPanel .hp-actions button{font-family:inherit;border:0;border-radius:30px;padding:6px 14px;font-weight:700;cursor:pointer;background:#0f2744;color:#fff}
+#hiddenPanel .hp-actions{display:flex;gap:8px;margin-top:12px}
+@media print{#hideToast,#hiddenPanel,.hide-btn,.row-x{display:none!important}}
+
+</style><style>@media(max-width:700px){.tbl-scroll table{min-width:0!important;width:100%!important;table-layout:auto!important}.tbl-scroll col{width:auto!important}.tbl-scroll th,.tbl-scroll td{padding:6px 3px!important;font-size:11px!important}.qty-cell{white-space:nowrap}.qty-btn{width:22px!important;height:22px!important;min-width:0!important;padding:0!important;font-size:13px!important}.qty-cell .qty-value{min-width:18px!important;display:inline-block;text-align:center}.spec{min-width:80px}.qty-cell{padding:6px 0!important}.qty-cell .qty-btn{width:18px!important;height:18px!important;font-size:11px!important;line-height:1!important}.qty-cell .qty-value{font-size:11px!important;min-width:14px!important;padding:0!important;border:0!important;background:none!important}.desc{min-width:30px;font-size:10px!important}.money{white-space:nowrap}.total-currency{display:none}}</style></head><body>
+<div class="watermark"></div><div class="wrap">
+<div class="hero" id="top"><div class="hero-content"><div class="hero-logo-badge"><img fetchpriority="high" decoding="async" src="hero-logo.webp" alt="Al Naqeeb Group Logo"></div>
+<h1 class="hero-title">مقايسة أعمال التيار الخفيف</h1><p class="hero-subtitle">لشركة النقيب جروب - مشروع صواري - المجمع الإداري التجاري</p><div class="hero-icons"><div class="hero-icon" title="كاميرا مراقبة"><img loading="lazy" decoding="async" src="icon-camera.webp" alt="كاميرا مراقبة"></div><div class="hero-icon" title="لوحة تحكم"><img loading="lazy" decoding="async" src="icon-control-panel.webp" alt="لوحة تحكم"></div><div class="hero-icon" title="مخرج طوارئ"><img loading="lazy" decoding="async" src="icon-exit.webp" alt="مخرج طوارئ"></div><div class="hero-icon" title="طفاية حريق"><img loading="lazy" decoding="async" src="icon-extinguisher.webp" alt="طفاية حريق"></div><div class="hero-icon" title="بكرة خرطوم"><img loading="lazy" decoding="async" src="icon-hose.webp" alt="بكرة خرطوم"></div><div class="hero-icon" title="حنفية حريق"><img loading="lazy" decoding="async" src="icon-hydrant.webp" alt="حنفية حريق"></div><div class="hero-icon" title="كاسر زجاج"><img loading="lazy" decoding="async" src="icon-mcp.webp" alt="كاسر زجاج"></div><div class="hero-icon" title="لوحة إنذار"><img loading="lazy" decoding="async" src="icon-panel.webp" alt="لوحة إنذار"></div><div class="hero-icon" title="كاشف دخان"><img loading="lazy" decoding="async" src="icon-smoke.webp" alt="كاشف دخان"></div><div class="hero-icon" title="صافرة إنذار"><img loading="lazy" decoding="async" src="icon-sounder.webp" alt="صافرة إنذار"></div><div class="hero-icon" title="رشاش مياه"><img loading="lazy" decoding="async" src="icon-sprinkler.webp" alt="رشاش مياه"></div></div></div></div>
+<div class="contractor-strip" style="background:#422006;color:#fde68a;border:2px solid #f59e0b;line-height:1.8">أسعار مؤقتة وتقديرية (متوسط أسعار السوق، توريد وتركيب، بدون ضريبة وبدون مصاريف أو ربح). لم تصل عروض أسعار من الموردين بعد، وليست أسعاراً نهائية. بند 10-9 (الكابلات والمواسير) مقطوعية مؤقتة وقد يتداخل مع 10-1 وقراره لم يُحسم. الكميات حسب الرسومات.</div>
+<div class="section"><div class="sec-head"><div class="sec-num">01</div><h3>أعمال إنذار الحريق Fire Alarm System</h3><span class="tag">تقديري</span></div><div class="sec-body"><div class="tbl-scroll"><table data-section="1"><colgroup><col style="width:46px"><col style="width:90px"><col style="width:auto"><col style="width:70px"><col style="width:140px"><col style="width:130px"><col style="width:140px"></colgroup><thead><tr><th>م</th><th>البند</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي (ج.م)</th></tr></thead><tbody><tr data-price="1940"><td>1</td><td class="desc">10-1</td><td class="spec">مخرج إنذار حريق شامل الاسلاك  النحاسية والمواسير والوصلات والاكسسوارات والعلب والتثبيت وكل ما يلزم لإتمام العمل من أعمال مدنيه أو كهربية</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">530</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">1,940</td><td class="money total line-total">1,028,200 <span class="total-currency">ج.م</span></td></tr><tr data-price="151000"><td>2</td><td class="desc">10-2</td><td class="spec">لوحة حريق معنونة 2LOOP  مزودة بوحده الشحن Power Supply  وبطاريات وشاحن ولوحة بيان وكارت للتواصل مع أجهزة الحاسوب ومتصلة بالهاتف Auto Dialer بإدارة الدفاع المدني وكل الاكسسوارات اللازمة، وحسب المواصفات الفنية  والموضح بالرسومات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">151,000</td><td class="money total line-total">151,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="2350"><td>3</td><td class="desc">10-3</td><td class="spec">حساس دخاني معنون بقاعدة فصل في حالة تيار قصر Fault Isolators</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">132</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">2,350</td><td class="money total line-total">310,200 <span class="total-currency">ج.م</span></td></tr><tr data-price="1870"><td>4</td><td class="desc">10-4</td><td class="spec">حساس حرارة معنون بقاعدة فصل في حالة تيار قصر Fault Isolators  من النوع Rate of Rise</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">182</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">1,870</td><td class="money total line-total">340,340 <span class="total-currency">ج.م</span></td></tr><tr data-price="2650"><td>5</td><td class="desc">10-5</td><td class="spec">كاسر زجاجي من حركتين</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">38</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">2,650</td><td class="money total line-total">100,700 <span class="total-currency">ج.م</span></td></tr><tr data-price="2100"><td>6</td><td class="desc">10-6</td><td class="spec">سارينة صوت مع فلاشر</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">45</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">2,100</td><td class="money total line-total">94,500 <span class="total-currency">ج.م</span></td></tr><tr data-price="3350"><td>7</td><td class="desc">10-7</td><td class="spec">Control module (CM) وحدة تحكم</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">8</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">3,350</td><td class="money total line-total">26,800 <span class="total-currency">ج.م</span></td></tr><tr data-price="3350"><td>8</td><td class="desc">10-8</td><td class="spec">Monitor module (MM) وحدة مراقبه</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">125</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">3,350</td><td class="money total line-total">418,750 <span class="total-currency">ج.م</span></td></tr><tr data-price="623300"><td>9</td><td class="desc">10-9</td><td class="spec">كابلات ومواسير الحريق للجهاز: توريد وتركيب (مقطوعية)
+كابل نحاس مقاوم للحريق 2×1.5 مم: حوالي 4,955 م (تقديري)
+كابل مقاوم للحريق 2×2.5 مم: حوالي 395 م (تقديري)
+كابل تليفون اطفاء: حوالي 258 م (تقديري)
+ماسورة قطر 25 مم: حوالي 4,950 م
+خرطوم بولي ايثيلين قطر 16 مم: حوالي 265 م (تقديري)
+الكميات مقاسة/تقديرية من رسومات البيسمنت والأرضي والأول والثاني، ولا تشمل السطح والبيسمنت الثاني (الرسومات ناقصة) ولا نسبة هالك. السعر مقطوعية: متوسط الأسعار من الأقل للأعلى + تركيب.</td><td>مقطوعية</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">623,300</td><td class="money total line-total">623,300 <span class="total-currency">ج.م</span></td></tr></tbody><tfoot><tr><td colspan="6" style="text-align:right">إجمالي القسم 1</td><td class="money section-total">3,093,790 <span class="total-currency">ج.م</span></td></tr></tfoot></table></div></div></div><div class="section"><div class="sec-head"><div class="sec-num">02</div><h3>نظام المراقبة التليفزيونية IP - CCTV</h3><span class="tag">تقديري</span></div><div class="sec-body"><div class="tbl-scroll"><table data-section="2"><colgroup><col style="width:46px"><col style="width:90px"><col style="width:auto"><col style="width:70px"><col style="width:140px"><col style="width:130px"><col style="width:140px"></colgroup><thead><tr><th>م</th><th>البند</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي (ج.م)</th></tr></thead><tbody><tr data-price="1740"><td>1</td><td class="desc">11-1</td><td class="spec">توريد وتركيب واختبار وتشغيل مخرج بريزة بيانات من النوع RJ-45  لزوم كاميرات المراقبه والبند يشمل الكابلات ومواسير التمديدات والعلب  و التوصيل ويشمل البند لقمه البريزة  والوش والشاسيه والترقيم وكل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">89</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">1,740</td><td class="money total line-total">154,860 <span class="total-currency">ج.م</span></td></tr><tr data-price="2720"><td>2</td><td class="desc">11-2</td><td class="spec">توريد وتركيب وتشغيل كاميرا داخلية  بنقاوة للصورة 3MP  وعدستها متغيرة و تحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">72</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">2,720</td><td class="money total line-total">195,840 <span class="total-currency">ج.م</span></td></tr><tr data-price="13660"><td>3</td><td class="desc">11-3</td><td class="spec">توريد وتركيب وتشغيل كاميرا خارجيه بدرجة حماية IP54 ضد الكسر و بنقاوة للصورة 5MP وعدستها متغيرة و تحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">16</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">13,660</td><td class="money total line-total">218,560 <span class="total-currency">ج.م</span></td></tr><tr data-price="8240"><td>4</td><td class="desc">11-4</td><td class="spec">توريد وتركيب وتشغيل كاميرا Dome  وبنقاوة للصورة 3MP وتركب بالسقف وعدستها متغيرة وتحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">8,240</td><td class="money total line-total">8,240 <span class="total-currency">ج.م</span></td></tr><tr data-price="19000"><td>5</td><td class="desc">11-5</td><td class="spec">توريد وتركيب وإختبار وتشغيل وحدة NVR تتضمن   Workstation  ولوحة تحكم Keyboard , mouse  و السوفت وير و License مع إمكانيه تخزين الفيديوهات الخاصة بالمراقبة لمدة 30 يوم و كل ما يلزم من معدات واجهزة وحوامل و إكسسوارات للتثبيت و التشغيل</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">4</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">19,000</td><td class="money total line-total">76,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="11700"><td>6</td><td class="desc">11-6</td><td class="spec">توريد وتركيب وإختبار وتشغيل شاشة من النوع LED للمراقبة 40 بوصة و كل ما يلزم من حوامل و إكسسوارات للتثبيت و التشغيل</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">4</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">11,700</td><td class="money total line-total">46,800 <span class="total-currency">ج.م</span></td></tr></tbody><tfoot><tr><td colspan="6" style="text-align:right">إجمالي القسم 2</td><td class="money section-total">700,300 <span class="total-currency">ج.م</span></td></tr></tfoot></table></div></div></div><div class="section"><div class="sec-head"><div class="sec-num">03</div><h3>أعمال شبكة الحاسب الآلى</h3><span class="tag">تقديري</span></div><div class="sec-body"><div class="tbl-scroll"><table data-section="3"><colgroup><col style="width:46px"><col style="width:90px"><col style="width:auto"><col style="width:70px"><col style="width:140px"><col style="width:130px"><col style="width:140px"></colgroup><thead><tr><th>م</th><th>البند</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي (ج.م)</th></tr></thead><tbody><tr data-price="76500"><td>1</td><td class="desc">12-1</td><td class="spec">توريد وتركيب وإختبار وتشغيل  Edge Switch -48 Port-POE 
+With Three Years Support
+Switch ports: 48 - port 10/100/1000 POE ports
++ 2 Port 10/100/1000 
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">76,500</td><td class="money total line-total">153,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="50880"><td>2</td><td class="desc">12-2</td><td class="spec">Edge Switch -24 Port-POE توريد وتركيب وإختبار وتشغيل
+With Three Years Support
+Switch ports: 24 - port 10/100/1000 POE ports
++ 2 Port 10/100/1000 
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">50,880</td><td class="money total line-total">101,760 <span class="total-currency">ج.م</span></td></tr><tr data-price="43800"><td>3</td><td class="desc">12-3</td><td class="spec">Edge Switch -24 Port توريد وتركيب وإختبار وتشغيل
+With Three Years Support
+Switch ports: 24 - port 10/100/1000 
++ 2 Port 10/100/1000  
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">43,800</td><td class="money total line-total">87,600 <span class="total-currency">ج.م</span></td></tr><tr data-price="96500"><td>4</td><td class="desc">12-4</td><td class="spec">Distribution Switch -24 Portتوريد وتركيب وإختبار وتشغيل 
+With Three Years Support
+Switch ports: 24 - port 10/100/1000 
++ 2 x 1GE SFP 
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">96,500</td><td class="money total line-total">193,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="2380"><td>5</td><td class="desc">12-5</td><td class="spec">توريد وتركيب وإختبار وتشغيل Panel Patch لكابلات 6 Cat والـ Panel Patch يكون 24 خط
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">2,380</td><td class="money total line-total">4,760 <span class="total-currency">ج.م</span></td></tr><tr data-price="11640"><td>6</td><td class="desc">12-6</td><td class="spec">توريد وتركيب وإختبار وتشغيل Panel Patch لكابلات الـ Fiber والـ Panel Patch يكون 24 خط 
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">11,640</td><td class="money total line-total">23,280 <span class="total-currency">ج.م</span></td></tr><tr data-price="620"><td>7</td><td class="desc">12-7</td><td class="spec">توريد وتركيب وإختبار وتشغيل Duplex fiber Patch Cord  الخاصة بالراك لتغذية السويتش من الـ Fiber Termination Box بطول 1 متر . كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">620</td><td class="money total line-total">1,240 <span class="total-currency">ج.م</span></td></tr><tr data-price="220"><td>8</td><td class="desc">12-8</td><td class="spec">توريد وتركيب وإختبار وتشغيل  Ethernet Patch Cord(Cat6)  بطول 1 متر .
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">220</td><td class="money total line-total">440 <span class="total-currency">ج.م</span></td></tr><tr data-price="28020"><td>9</td><td class="desc">12-9</td><td class="spec">توريد وتركيب وإختبار وتشغيل راك 26U
+كامل بجميع المشتملات والمستلزمات.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">28,020</td><td class="money total line-total">56,040 <span class="total-currency">ج.م</span></td></tr><tr data-price="1660"><td>10</td><td class="desc">12-10</td><td class="spec">توريد وتركيب وإختبار وتشغيل عدد 1 بريزة اشارة للحاسب الآلى زوجية  : 
+Face plate with one cat 6 socket
+ويجب أن تكون البريزة ملائمة لنظام الحاسب الآلى بالمبنى ، وملائمة للنظام المورد وفق الموضح فى الملاحظات أعلاه.كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">1,660</td><td class="money total line-total">3,320 <span class="total-currency">ج.م</span></td></tr><tr data-price="350"><td>11</td><td class="desc">16-12</td><td class="spec">تركيب عدد 1 بريزة اشارة للحاسب الآلى فردية  : 
+Face plate with one cat 6 socket
+ويجب أن تكون البريزة ملائمة لنظام الحاسب الآلى بالمبنى ، وملائمة للنظام المورد وفق الموضح فى الملاحظات أعلاه. 
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">10</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">350</td><td class="money total line-total">3,500 <span class="total-currency">ج.م</span></td></tr><tr data-price="2340"><td>12</td><td class="desc">12-11</td><td class="spec">تمديد كابلات الإشارة Cat 6 من الراك الى مخارج الحاسب الآلى الموجودة بغرفة الانظمة ومن الراك الى مخارج الحاسب الآلى الموضحة فى الرسومات . مع العلم أنه سيمد كابل الى كل مخرج إشارة داخل خراطيم  مدفون بالارض، وذلك من الراك  وحتى مخارج الإشارة على أن يتم مد كابل إشارة الى كل لقمة معلومات .   
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">38</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">2,340</td><td class="money total line-total">88,920 <span class="total-currency">ج.م</span></td></tr></tbody><tfoot><tr><td colspan="6" style="text-align:right">إجمالي القسم 3</td><td class="money section-total">716,860 <span class="total-currency">ج.م</span></td></tr></tfoot></table></div></div></div><div class="section"><div class="sec-head"><div class="sec-num">04</div><h3>أعمال الصوتيات ونظام الأخلاء</h3><span class="tag">تقديري</span></div><div class="sec-body"><div class="tbl-scroll"><table data-section="4"><colgroup><col style="width:46px"><col style="width:90px"><col style="width:auto"><col style="width:70px"><col style="width:140px"><col style="width:130px"><col style="width:140px"></colgroup><thead><tr><th>م</th><th>البند</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي (ج.م)</th></tr></thead><tbody><tr data-price="1900"><td>1</td><td class="desc">13-1</td><td class="spec">توريد وتركيب واختبار وتشغيل مخرج سماعة  والبند يشمل الكابلات ومواسير والتمديدات والعلب والتوصيل وكل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">92</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">1,900</td><td class="money total line-total">174,800 <span class="total-currency">ج.م</span></td></tr><tr data-price="32300"><td>2</td><td class="desc">13-2</td><td class="spec">Power Ampilfer 240 w</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">32,300</td><td class="money total line-total">32,300 <span class="total-currency">ج.م</span></td></tr><tr data-price="46000"><td>3</td><td class="desc">13-3</td><td class="spec">Audio controller matrix</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">46,000</td><td class="money total line-total">46,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="5150"><td>4</td><td class="desc">13-4</td><td class="spec">Desktop Mic</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">5,150</td><td class="money total line-total">10,300 <span class="total-currency">ج.م</span></td></tr><tr data-price="10100"><td>5</td><td class="desc">13-5</td><td class="spec">wireless Mic</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">10,100</td><td class="money total line-total">10,100 <span class="total-currency">ج.م</span></td></tr><tr data-price="13500"><td>6</td><td class="desc">13-6</td><td class="spec">wireless Mic. Receiver</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">13,500</td><td class="money total line-total">13,500 <span class="total-currency">ج.م</span></td></tr><tr data-price="9100"><td>7</td><td class="desc">13-7</td><td class="spec">Media player ,FM tuner ,CD/mp3 ,SD card ,USB memory</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">9,100</td><td class="money total line-total">9,100 <span class="total-currency">ج.م</span></td></tr><tr data-price="41000"><td>8</td><td class="desc">13-8</td><td class="spec">Interface module with Fire Alarm system , I/O Alarm module with recordable message for voice evacuations.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">41,000</td><td class="money total line-total">41,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="18000"><td>9</td><td class="desc">13-9</td><td class="spec">Sound system Rack</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">18,000</td><td class="money total line-total">18,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="2030"><td>10</td><td class="desc">13-10</td><td class="spec">Celling Dual  Cone loud speaker 3-6 watt</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">92</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">2,030</td><td class="money total line-total">186,760 <span class="total-currency">ج.م</span></td></tr></tbody><tfoot><tr><td colspan="6" style="text-align:right">إجمالي القسم 4</td><td class="money section-total">541,860 <span class="total-currency">ج.م</span></td></tr></tfoot></table></div></div></div><div class="section"><div class="sec-head"><div class="sec-num">05</div><h3>نظام Triple Play</h3><span class="tag">تقديري</span></div><div class="sec-body"><div class="tbl-scroll"><table data-section="5"><colgroup><col style="width:46px"><col style="width:90px"><col style="width:auto"><col style="width:70px"><col style="width:140px"><col style="width:130px"><col style="width:140px"></colgroup><thead><tr><th>م</th><th>البند</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي (ج.م)</th></tr></thead><tbody><tr data-price="206000"><td>1</td><td class="desc">14-1</td><td class="spec">توريد وتركيب وتشغيل وحدة OLT (optical line terminal) للربط بين الشبكة الخارجيه والداخليه والبند يشكل كافة الاعمال اللازمة للتشغيل بكفاءة تامة وحسب الموضح بالرسومات وطبقاً لتعليمات جهاز تنظيم الاتصالات.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">206,000</td><td class="money total line-total">412,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="14440"><td>2</td><td class="desc">14-2</td><td class="spec">توريد وتركيب وتشغيل لوحة التيار الخفيف (ONT)  وتحتوى 1x12 Ports ethernet والبند يشمل كابلات الألياف الضوئية والعلب ومواسير التمديدات وحوامل الكابلات و التثبيت والتوصيل والتأريج والترقيم و كل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">38</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">14,440</td><td class="money total line-total">548,720 <span class="total-currency">ج.م</span></td></tr><tr data-price="19740"><td>3</td><td class="desc">14-3</td><td class="spec">توريد وتركيب وتشغيل لوحة توزيع لكابلات الألياف الضوئية  بالأدوار مرجع (ODF) والبند يشمل كابلات الألياف الضوئية والعلب ومواسير التمديدات وحوامل الكابلات و التثبيت والتوصيل والتأريج والترقيم و كل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">4</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">19,740</td><td class="money total line-total">78,960 <span class="total-currency">ج.م</span></td></tr><tr data-price="38800"><td>4</td><td class="desc">14-4</td><td class="spec">توريد وتركيب وتشغيل  راك رئيسى للاتصالات (Fiber Optic main rack) كاملة بغرفة الانظمة بالدور الأول لخدمات Triple Play (IPTV - Data - Tel) على ان يشمل جميع المثبتات اللازمه لانهاء الاعمال طبقا  للمواصفات ومخططات التنفيذ واصول الصناعة ويجب الا يقل الراك عن (24U) ويجب ان يشمل الراك على (2 vertical Pdu), ومكان ل(Fiber optics patch panel) و (patch panel IDF) بسعه مناسبة ويكون الراك مزود بفتحات تهوية والبند يشمل جميع الاكسسوارات اللازمه وكل ما يلزم لنهو العمل نهوا تاما طبقا  للمواصفات الفنية  والكود المصرى والمخططات المعتمده واصول الصناعه وتعليمات الاستشارى وتعليمات الجهاز القومى للتنظيم</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">4</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">38,800</td><td class="money total line-total">155,200 <span class="total-currency">ج.م</span></td></tr><tr data-price="5260"><td>5</td><td class="desc">14-5</td><td class="spec">تركيب واختبار لوحة للاتصالات بالوحدة التجارية . بها مكان لتركيب جهاز ONU (جهاز ONU خارج نطاق المقايسة ) على ان لا تقل  ابعاد اللوحه عن 40سم * 40سم * 12سم  بسمك لا يقل عن 1 مم على ان يشمل البند (2) مصدر كهربا ومكان ل (fiber termination box) واللوحة تكون مزودة بفتحات تهوية والبند يشمل جميع الاكسسوارات اللازمة  وكل ما يلزم لاتمام العمل  على الوجه الاكمل طبقا للمواصفات الفنية والكود المصرى والمخططات المعتمدة واصول الصناعه وتعليمات الاستشارى وتعليمات الجهاز القومى لتنظيم الاتصالات (NTRA)</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">38</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">5,260</td><td class="money total line-total">199,880 <span class="total-currency">ج.م</span></td></tr></tbody><tfoot><tr><td colspan="6" style="text-align:right">إجمالي القسم 5</td><td class="money section-total">1,394,760 <span class="total-currency">ج.م</span></td></tr></tfoot></table></div></div></div><div class="section"><div class="sec-head"><div class="sec-num">06</div><h3>أعمال وخدات عدم انقطاع التيار UPS SYSTEM</h3><span class="tag">تقديري</span></div><div class="sec-body"><div class="tbl-scroll"><table data-section="6"><colgroup><col style="width:46px"><col style="width:90px"><col style="width:auto"><col style="width:70px"><col style="width:140px"><col style="width:130px"><col style="width:140px"></colgroup><thead><tr><th>م</th><th>البند</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي (ج.م)</th></tr></thead><tbody><tr data-price="250000"><td>1</td><td class="desc">15-1</td><td class="spec">توريد وتركيب واختبارب تركيب UPS قدرة 6 كيلو فولت أمبير 220 فولت</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">250,000</td><td class="money total line-total">250,000 <span class="total-currency">ج.م</span></td></tr></tbody><tfoot><tr><td colspan="6" style="text-align:right">إجمالي القسم 6</td><td class="money section-total">250,000 <span class="total-currency">ج.م</span></td></tr></tfoot></table></div></div></div><div class="section"><div class="sec-head"><div class="sec-num">07</div><h3>نظام الكشف عن غاز احادى اكسيد الكربون</h3><span class="tag">تقديري</span></div><div class="sec-body"><div class="tbl-scroll"><table data-section="7"><colgroup><col style="width:46px"><col style="width:90px"><col style="width:auto"><col style="width:70px"><col style="width:140px"><col style="width:130px"><col style="width:140px"></colgroup><thead><tr><th>م</th><th>البند</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي (ج.م)</th></tr></thead><tbody><tr data-price="51000"><td>1</td><td class="desc">16-1</td><td class="spec">بالعدد تركيب اللوحة الذكية  Addressable CO Control Panel  للمراقبة و للتحكم  فى  اجهزة و مكونات نظام  الكشف عن تركيز غاز احادى اكسيد الكربون داخل الجراج ويتم عرض قيم كل منطقة على الشاشة وتحديثها كل 10 ثوانى .
+CO  16 Addr. CO Panel   1 Zone   16 Device
+وتركب اللوحة بغرفة الأنظمة  بالمول أو مكان تواجد فرد الأمن كما هو موضح بالرسومات.
+كامل بجميع المشتملات والمستلزمات</td><td></td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">51,000</td><td class="money total line-total">51,000 <span class="total-currency">ج.م</span></td></tr><tr data-price="4550"><td>2</td><td class="desc">16-2</td><td class="spec">بالعدد تركيب وحده  Interface module للتحكم فى تهوية الجراج فى حالة زيادة نسبة تركيز غاز احادى اكسيد الكربون عن مستوى معين محدد مسبقا فى كل منطقة.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">4,550</td><td class="money total line-total">9,100 <span class="total-currency">ج.م</span></td></tr><tr data-price="7600"><td>3</td><td class="desc">16-3</td><td class="spec">تركيب نبيطة ذكية  Addressable Carbon Monoxide Detectors   تستشعر بإرتفاع نسبة تركيز اول اكسيد الكربون فى الهواء بداخل الجراج و تركب هذه النبائط فى االماكن الموضحة فى الرسم كامل بجميع المشتمالت والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">44</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">7,600</td><td class="money total line-total">334,400 <span class="total-currency">ج.م</span></td></tr><tr data-price="4200"><td>4</td><td class="desc">16-4</td><td class="spec">Sensor : Electro-chemical 
+Coverage : 300m2
+Temperature : -20°C to +60°C
+Operating Voltage : 17-28 Vdc
+Ingress Protection : IP54
+Sensor Lifetime : 5 years maximum</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">44</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">4,200</td><td class="money total line-total">184,800 <span class="total-currency">ج.م</span></td></tr><tr data-price="2700"><td>5</td><td class="desc">16-5</td><td class="spec">تركيب سرينة إنذار تركب داخليا Conventional Raptor Sounder
+للعمل وفق التعليمات من لوحة التحكم Addressable CO Control Panel الذكية
+الموردة .
+وتعمل السرينة عند عمل أى من نبائط اإلستشعار السابق توصيفها و زيادة نسبة تركيز
+الغاز co عن مستوى معين محدد مسبقا.
+و تركب هذه السرينة كما هو موضح بالرسم
+كامل بجميع المشتملات والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">44</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">2,700</td><td class="money total line-total">118,800 <span class="total-currency">ج.م</span></td></tr><tr data-price="39000"><td>6</td><td class="desc">16-6</td><td class="spec">المطلوب  مد شبكة كابلات توصيل وربط مكونات نظام الكشف عن غاز احادى اكسيد الكربون ومساحة المقطع وفق متطلبات الشركة المصنعة لمكونات النظام ، أو 1.5 مم2 شعرعلى الاقل وتتم المحاسبة وفق عدد المخارج بالشبكة.
+كامل بجميع المشتمالت والمستلزمات</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">1</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">39,000</td><td class="money total line-total">39,000 <span class="total-currency">ج.م</span></td></tr></tbody><tfoot><tr><td colspan="6" style="text-align:right">إجمالي القسم 7</td><td class="money section-total">737,100 <span class="total-currency">ج.م</span></td></tr></tfoot></table></div></div></div><div class="section"><div class="sec-head"><div class="sec-num">08</div><h3>الدش المركزى MATV system</h3><span class="tag">تقديري</span></div><div class="sec-body"><div class="tbl-scroll"><table data-section="8"><colgroup><col style="width:46px"><col style="width:90px"><col style="width:auto"><col style="width:70px"><col style="width:140px"><col style="width:130px"><col style="width:140px"></colgroup><thead><tr><th>م</th><th>البند</th><th>الوصف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي (ج.م)</th></tr></thead><tbody><tr data-price="48940"><td>1</td><td class="desc">17-1</td><td class="spec">توريد وتركيب واختبار الدش المركزي على ان يحتوي علي : 
+• عدد 1 طبق بقطر لا يقل عن 120 سم كامل بجميع المكونات والأكسسوارات اللازمة للتركيب ومحمل علية LNB الخاصة بكل طبق 
+• وحدات تقوية الأشارة اللازمة
+• وحدات التوزيع اللازمة للنظام 
+والسعر يشمل Passive IF  multi switch& AMPLIFER والسعر يشمل الكابلات بالصواعد  بين Multi switches وكل ما يلزم علي أن يحقق النظام استقبال جميع القنوات  و وتحقيق وصول الاشارة لجميع المخارج بما لا يقل عن 70 ديسبل وجميع أدوات التثبيت والتركيب طبقاً للمواصفات الفنية العامة علي أن يتم اعتماد النظام بالكامل قبل التوريد.</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">2</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">48,940</td><td class="money total line-total">97,880 <span class="total-currency">ج.م</span></td></tr><tr data-price="1380"><td>2</td><td class="desc">17-2</td><td class="spec">توريد وتركيب واختبار دائرة مخرج تليفزيون وذلك بكابلات كواكسيال 75 اوم .</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">39</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">1,380</td><td class="money total line-total">53,820 <span class="total-currency">ج.م</span></td></tr><tr data-price="640"><td>3</td><td class="desc">17-3</td><td class="spec">توريد وتركيب واختبار بريزة تليفزيون داخل الحائط والسعر يشمل الشاسية واللقمة والوجه و كل ما يلزم للتركيب والتثبيت طبقا للمواصفات الفنية العامة وأصول الصناعة  .</td><td>عدد</td><td class="qty-cell"><button class="qty-btn minus" onclick="changeQty(this,-1)">−</button><span class="qty-value">39</span><button class="qty-btn plus" onclick="changeQty(this,1)">+</button></td><td class="money unit-price est-price" contenteditable="true" inputmode="numeric" title="اضغط لتعديل سعر الوحدة">640</td><td class="money total line-total">24,960 <span class="total-currency">ج.م</span></td></tr></tbody><tfoot><tr><td colspan="6" style="text-align:right">إجمالي القسم 8</td><td class="money section-total">176,660 <span class="total-currency">ج.م</span></td></tr></tfoot></table></div></div></div>
+<div class="section"><div class="sec-head"><div class="sec-num">Σ</div><h3>ملخص المقايسة والإجمالي العام</h3><span class="tag">مؤقت</span></div><div class="sec-body pad"><div class="sum-wrap"><div class="card"><div class="card-head"><span class="dot"></span> تفصيل الأقسام</div><div class="sum-row"><span class="lbl"><span class="n">1</span> أعمال إنذار الحريق Fire Alarm System</span><span class="val summary-val" data-section="1">3,093,790 <span class="total-currency">ج.م</span></span></div><div class="sum-row"><span class="lbl"><span class="n">2</span> نظام المراقبة التليفزيونية IP - CCTV</span><span class="val summary-val" data-section="2">700,300 <span class="total-currency">ج.م</span></span></div><div class="sum-row"><span class="lbl"><span class="n">3</span> أعمال شبكة الحاسب الآلى</span><span class="val summary-val" data-section="3">716,860 <span class="total-currency">ج.م</span></span></div><div class="sum-row"><span class="lbl"><span class="n">4</span> أعمال الصوتيات ونظام الأخلاء</span><span class="val summary-val" data-section="4">541,860 <span class="total-currency">ج.م</span></span></div><div class="sum-row"><span class="lbl"><span class="n">5</span> نظام Triple Play</span><span class="val summary-val" data-section="5">1,394,760 <span class="total-currency">ج.م</span></span></div><div class="sum-row"><span class="lbl"><span class="n">6</span> أعمال وخدات عدم انقطاع التيار UPS SYSTEM</span><span class="val summary-val" data-section="6">250,000 <span class="total-currency">ج.م</span></span></div><div class="sum-row"><span class="lbl"><span class="n">7</span> نظام الكشف عن غاز احادى اكسيد الكربون</span><span class="val summary-val" data-section="7">737,100 <span class="total-currency">ج.م</span></span></div><div class="sum-row"><span class="lbl"><span class="n">8</span> الدش المركزى MATV system</span><span class="val summary-val" data-section="8">176,660 <span class="total-currency">ج.م</span></span></div></div>
+<div class="card" style="align-self:start"><div class="card-head"><span class="dot"></span> الإجمالي العام (مؤقت)</div><div class="grand final"><span>الإجمالي بدون ضريبة</span><span class="val" id="grand-total">7,611,330 <span class="total-currency">ج.م</span></span></div></div></div></div></div>
+</div>
 <script>
-const D={"orig": [{"no": "10", "title": "أعمال إنذار  الحريق Fire Alarm System", "items": [{"no": "10-1", "desc": "مخرج إنذار حريق شامل الاسلاك  النحاسية والمواسير والوصلات والاكسسوارات والعلب والتثبيت وكل ما يلزم لإتمام العمل من أعمال مدنيه أو كهربية ", "unit": "عدد", "qty": 433, "price": 1940}, {"no": "10-2", "desc": "لوحة حريق معنونة 2LOOP  مزودة بوحده الشحن Power Supply  وبطاريات وشاحن ولوحة بيان وكارت للتواصل مع أجهزة الحاسوب ومتصلة بالهاتف Auto Dialer بإدارة الدفاع المدني وكل الاكسسوارات اللازمة، وحسب المواصفات الفنية  والموضح بالرسومات", "unit": "عدد", "qty": 1, "price": 151000}, {"no": "10-3", "desc": "حساس دخاني معنون بقاعدة فصل في حالة تيار قصر Fault Isolators", "unit": "عدد", "qty": 133, "price": 2350}, {"no": "10-4", "desc": "حساس حرارة معنون بقاعدة فصل في حالة تيار قصر Fault Isolators  من النوع Rate of Rise", "unit": "عدد", "qty": 182, "price": 1870}, {"no": "10-5", "desc": "كاسر زجاجي من حركتين ", "unit": "عدد", "qty": 22, "price": 2650}, {"no": "10-6", "desc": "سارينة صوت مع فلاشر  ", "unit": "عدد", "qty": 20, "price": 2100}, {"no": "10-7", "desc": " Control module (CM) وحدة تحكم    ", "unit": "عدد", "qty": 10, "price": 3350}, {"no": "10-8", "desc": "Monitor module (MM) وحدة مراقبه ", "unit": "عدد", "qty": 66, "price": 3350}, {"no": "10-9", "desc": "كابلات ومواسير الحريق للجهاز: توريد وتركيب (مقطوعية)\nكابل نحاس مقاوم للحريق 2×1.5 مم: حوالي 4,955 م (تقديري)\nكابل مقاوم للحريق 2×2.5 مم: حوالي 395 م (تقديري)\nكابل تليفون اطفاء: حوالي 258 م (تقديري)\nماسورة قطر 25 مم: حوالي 4,950 م\nخرطوم بولي ايثيلين قطر 16 مم: حوالي 265 م (تقديري)\nالكميات مقاسة/تقديرية من رسومات البيسمنت والأرضي والأول والثاني، ولا تشمل السطح والبيسمنت الثاني (الرسومات ناقصة) ولا نسبة هالك. السعر مقطوعية: متوسط الأسعار من الأقل للأعلى + تركيب.", "unit": "مقطوعية\nكابل 1.5: 4,955 م\nكابل 2.5: 395 م\nتليفون: 258 م\nماسورة 25: 4,950 م\nخرطوم 16: 265 م", "qty": 1, "price": 623300}]}, {"no": "11", "title": "نظام المراقبة التليفزيونية IP - CCTV", "items": [{"no": "11-1", "desc": "توريد وتركيب واختبار وتشغيل مخرج بريزة بيانات من النوع RJ-45  لزوم كاميرات المراقبه والبند يشمل الكابلات ومواسير التمديدات والعلب  و التوصيل ويشمل البند لقمه البريزة  والوش والشاسيه والترقيم وكل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.", "unit": "عدد", "qty": 86, "price": 1740}, {"no": "11-2", "desc": "توريد وتركيب وتشغيل كاميرا داخلية  بنقاوة للصورة 3MP  وعدستها متغيرة و تحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند ", "unit": "عدد", "qty": 55, "price": 2720}, {"no": "11-3", "desc": "توريد وتركيب وتشغيل كاميرا خارجيه بدرجة حماية IP54 ضد الكسر و بنقاوة للصورة 5MP وعدستها متغيرة و تحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند ", "unit": "عدد", "qty": 31, "price": 13660}, {"no": "11-4", "desc": "توريد وتركيب وتشغيل كاميرا Dome  وبنقاوة للصورة 3MP وتركب بالسقف وعدستها متغيرة وتحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند ", "unit": "عدد", "qty": 1, "price": 8240}, {"no": "11-5", "desc": "توريد وتركيب وإختبار وتشغيل وحدة NVR تتضمن   Workstation  ولوحة تحكم Keyboard , mouse  و السوفت وير و License مع إمكانيه تخزين الفيديوهات الخاصة بالمراقبة لمدة 30 يوم و كل ما يلزم من معدات واجهزة وحوامل و إكسسوارات للتثبيت و التشغيل ", "unit": "عدد", "qty": 4, "price": 19000}, {"no": "11-6", "desc": "توريد وتركيب وإختبار وتشغيل شاشة من النوع LED للمراقبة 40 بوصة و كل ما يلزم من حوامل و إكسسوارات للتثبيت و التشغيل", "unit": "عدد", "qty": 8, "price": 11700}]}, {"no": "12", "title": "أعمال شبكة الحاسب الآلى", "items": [{"no": "12-1", "desc": "توريد وتركيب وإختبار وتشغيل  Edge Switch -48 Port-POE \nWith Three Years Support\nSwitch ports: 48 - port 10/100/1000 POE ports\n+ 2 Port 10/100/1000 \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 76500}, {"no": "12-2", "desc": "Edge Switch -24 Port-POE توريد وتركيب وإختبار وتشغيل\nWith Three Years Support\nSwitch ports: 24 - port 10/100/1000 POE ports\n+ 2 Port 10/100/1000 \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 50880}, {"no": "12-3", "desc": "Edge Switch -24 Port توريد وتركيب وإختبار وتشغيل\nWith Three Years Support\nSwitch ports: 24 - port 10/100/1000 \n+ 2 Port 10/100/1000  \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 43800}, {"no": "12-4", "desc": "Distribution Switch -24 Portتوريد وتركيب وإختبار وتشغيل \nWith Three Years Support\nSwitch ports: 24 - port 10/100/1000 \n+ 2 x 1GE SFP \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 96500}, {"no": "12-5", "desc": "توريد وتركيب وإختبار وتشغيل Panel Patch لكابلات 6 Cat والـ Panel Patch يكون 24 خط\nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 2380}, {"no": "12-6", "desc": "توريد وتركيب وإختبار وتشغيل Panel Patch لكابلات الـ Fiber والـ Panel Patch يكون 24 خط \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 11640}, {"no": "12-7", "desc": "توريد وتركيب وإختبار وتشغيل Duplex fiber Patch Cord  الخاصة بالراك لتغذية السويتش من الـ Fiber Termination Box بطول 1 متر . كامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 620}, {"no": "12-8", "desc": "توريد وتركيب وإختبار وتشغيل  Ethernet Patch Cord(Cat6)  بطول 1 متر .\nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 220}, {"no": "12-9", "desc": "توريد وتركيب وإختبار وتشغيل راك 26U\nكامل بجميع المشتملات والمستلزمات.", "unit": "عدد", "qty": 2, "price": 28020}, {"no": "12-10", "desc": "توريد وتركيب وإختبار وتشغيل عدد 1 بريزة اشارة للحاسب الآلى زوجية  : \nFace plate with one cat 6 socket\nويجب أن تكون البريزة ملائمة لنظام الحاسب الآلى بالمبنى ، وملائمة للنظام المورد وفق الموضح فى الملاحظات أعلاه.كامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 1660}, {"no": "16-12", "desc": "تركيب عدد 1 بريزة اشارة للحاسب الآلى فردية  : \nFace plate with one cat 6 socket\nويجب أن تكون البريزة ملائمة لنظام الحاسب الآلى بالمبنى ، وملائمة للنظام المورد وفق الموضح فى الملاحظات أعلاه. \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 10, "price": 350}, {"no": "12-11", "desc": "تمديد كابلات الإشارة Cat 6 من الراك الى مخارج الحاسب الآلى الموجودة بغرفة الانظمة ومن الراك الى مخارج الحاسب الآلى الموضحة فى الرسومات . مع العلم أنه سيمد كابل الى كل مخرج إشارة داخل خراطيم  مدفون بالارض، وذلك من الراك  وحتى مخارج الإشارة على أن يتم مد كابل إشارة الى كل لقمة معلومات .   \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 38, "price": 2340}]}, {"no": "13", "title": "أعمال الصوتيات ونظام الأخلاء", "items": [{"no": "13-1", "desc": "توريد وتركيب واختبار وتشغيل مخرج سماعة  والبند يشمل الكابلات ومواسير والتمديدات والعلب والتوصيل وكل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.", "unit": "عدد", "qty": 20, "price": 1900}, {"no": "13-2", "desc": "Power Ampilfer 240 w ", "unit": "عدد", "qty": 1, "price": 32300}, {"no": "13-3", "desc": "Audio controller matrix ", "unit": "عدد", "qty": 1, "price": 46000}, {"no": "13-4", "desc": "Desktop Mic  ", "unit": "عدد", "qty": 2, "price": 5150}, {"no": "13-5", "desc": "wireless Mic", "unit": "عدد", "qty": 1, "price": 10100}, {"no": "13-6", "desc": "wireless Mic. Receiver", "unit": "عدد", "qty": 1, "price": 13500}, {"no": "13-7", "desc": "Media player ,FM tuner ,CD/mp3 ,SD card ,USB memory ", "unit": "عدد", "qty": 1, "price": 9100}, {"no": "13-8", "desc": "Interface module with Fire Alarm system , I/O Alarm module with recordable message for voice evacuations.", "unit": "عدد", "qty": 1, "price": 41000}, {"no": "13-9", "desc": "Sound system Rack ", "unit": "عدد", "qty": 1, "price": 18000}, {"no": "13-10", "desc": "Celling Dual  Cone loud speaker 3-6 watt ", "unit": "عدد", "qty": 20, "price": 2030}]}, {"no": "14", "title": "نظام  Triple Play", "items": [{"no": "14-1", "desc": "توريد وتركيب وتشغيل وحدة OLT (optical line terminal) للربط بين الشبكة الخارجيه والداخليه والبند يشكل كافة الاعمال اللازمة للتشغيل بكفاءة تامة وحسب الموضح بالرسومات وطبقاً لتعليمات جهاز تنظيم الاتصالات.", "unit": "عدد", "qty": 2, "price": 206000}, {"no": "14-2", "desc": "توريد وتركيب وتشغيل لوحة التيار الخفيف (ONT)  وتحتوى 1x12 Ports ethernet والبند يشمل كابلات الألياف الضوئية والعلب ومواسير التمديدات وحوامل الكابلات و التثبيت والتوصيل والتأريج والترقيم و كل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.", "unit": "عدد", "qty": 38, "price": 14440}, {"no": "14-3", "desc": "توريد وتركيب وتشغيل لوحة توزيع لكابلات الألياف الضوئية  بالأدوار مرجع (ODF) والبند يشمل كابلات الألياف الضوئية والعلب ومواسير التمديدات وحوامل الكابلات و التثبيت والتوصيل والتأريج والترقيم و كل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.", "unit": "عدد", "qty": 4, "price": 19740}, {"no": "14-4", "desc": "توريد وتركيب وتشغيل  راك رئيسى للاتصالات (Fiber Optic main rack) كاملة بغرفة الانظمة بالدور الأول لخدمات Triple Play (IPTV - Data - Tel) على ان يشمل جميع المثبتات اللازمه لانهاء الاعمال طبقا  للمواصفات ومخططات التنفيذ واصول الصناعة ويجب الا يقل الراك عن (24U) ويجب ان يشمل الراك على (2 vertical Pdu), ومكان ل(Fiber optics patch panel) و (patch panel IDF) بسعه مناسبة ويكون الراك مزود بفتحات تهوية والبند يشمل جميع الاكسسوارات اللازمه وكل ما يلزم لنهو العمل نهوا تاما طبقا  للمواصفات الفنية  والكود المصرى والمخططات المعتمده واصول الصناعه وتعليمات الاستشارى وتعليمات الجهاز القومى للتنظيم", "unit": "عدد", "qty": 4, "price": 38800}, {"no": "14-5", "desc": "تركيب واختبار لوحة للاتصالات بالوحدة التجارية . بها مكان لتركيب جهاز ONU (جهاز ONU خارج نطاق المقايسة ) على ان لا تقل  ابعاد اللوحه عن 40سم * 40سم * 12سم  بسمك لا يقل عن 1 مم على ان يشمل البند (2) مصدر كهربا ومكان ل (fiber termination box) واللوحة تكون مزودة بفتحات تهوية والبند يشمل جميع الاكسسوارات اللازمة  وكل ما يلزم لاتمام العمل  على الوجه الاكمل طبقا للمواصفات الفنية والكود المصرى والمخططات المعتمدة واصول الصناعه وتعليمات الاستشارى وتعليمات الجهاز القومى لتنظيم الاتصالات (NTRA)  ", "unit": "عدد", "qty": 39, "price": 5260}]}, {"no": "15", "title": "أعمال وخدات عدم انقطاع التيار    UPS SYSTEM", "items": [{"no": "15-1", "desc": "توريد وتركيب واختبارب تركيب UPS قدرة 6 كيلو فولت أمبير 220 فولت ", "unit": "عدد", "qty": 1, "price": 250000}]}, {"no": "16", "title": "نظام الكشف عن غاز احادى اكسيد الكربون", "items": [{"no": "16-1", "desc": "بالعدد تركيب اللوحة الذكية  Addressable CO Control Panel  للمراقبة و للتحكم  فى  اجهزة و مكونات نظام  الكشف عن تركيز غاز احادى اكسيد الكربون داخل الجراج ويتم عرض قيم كل منطقة على الشاشة وتحديثها كل 10 ثوانى .\nCO  16 Addr. CO Panel   1 Zone   16 Device\nوتركب اللوحة بغرفة الأنظمة  بالمول أو مكان تواجد فرد الأمن كما هو موضح بالرسومات.\nكامل بجميع المشتملات والمستلزمات  ", "unit": null, "qty": 1, "price": 51000}, {"no": "16-2", "desc": "بالعدد تركيب وحده  Interface module للتحكم فى تهوية الجراج فى حالة زيادة نسبة تركيز غاز احادى اكسيد الكربون عن مستوى معين محدد مسبقا فى كل منطقة.", "unit": "عدد", "qty": 2, "price": 4550}, {"no": "16-3", "desc": "تركيب نبيطة ذكية  Addressable Carbon Monoxide Detectors   تستشعر بإرتفاع نسبة تركيز اول اكسيد الكربون فى الهواء بداخل الجراج و تركب هذه النبائط فى االماكن الموضحة فى الرسم كامل بجميع المشتمالت والمستلزمات", "unit": "عدد", "qty": 44, "price": 7600}, {"no": "16-4", "desc": "Sensor : Electro-chemical \nCoverage : 300m2\nTemperature : -20°C to +60°C\nOperating Voltage : 17-28 Vdc\nIngress Protection : IP54\nSensor Lifetime : 5 years maximum", "unit": "عدد", "qty": 44, "price": 4200}, {"no": "16-5", "desc": "تركيب سرينة إنذار تركب داخليا Conventional Raptor Sounder\nللعمل وفق التعليمات من لوحة التحكم Addressable CO Control Panel الذكية\nالموردة .\nوتعمل السرينة عند عمل أى من نبائط اإلستشعار السابق توصيفها و زيادة نسبة تركيز\nالغاز co عن مستوى معين محدد مسبقا.\nو تركب هذه السرينة كما هو موضح بالرسم\nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 44, "price": 2700}, {"no": "16-6", "desc": "المطلوب  مد شبكة كابلات توصيل وربط مكونات نظام الكشف عن غاز احادى اكسيد الكربون ومساحة المقطع وفق متطلبات الشركة المصنعة لمكونات النظام ، أو 1.5 مم2 شعرعلى الاقل وتتم المحاسبة وفق عدد المخارج بالشبكة.\nكامل بجميع المشتمالت والمستلزمات", "unit": "عدد", "qty": 1, "price": 39000}]}, {"no": "17", "title": "الدش المركزى  MATV system", "items": [{"no": "17-1", "desc": "توريد وتركيب واختبار الدش المركزي على ان يحتوي علي : \n• عدد 1 طبق بقطر لا يقل عن 120 سم كامل بجميع المكونات والأكسسوارات اللازمة للتركيب ومحمل علية LNB الخاصة بكل طبق \n• وحدات تقوية الأشارة اللازمة\n• وحدات التوزيع اللازمة للنظام \nوالسعر يشمل Passive IF  multi switch& AMPLIFER والسعر يشمل الكابلات بالصواعد  بين Multi switches وكل ما يلزم علي أن يحقق النظام استقبال جميع القنوات  و وتحقيق وصول الاشارة لجميع المخارج بما لا يقل عن 70 ديسبل وجميع أدوات التثبيت والتركيب طبقاً للمواصفات الفنية العامة علي أن يتم اعتماد النظام بالكامل قبل التوريد.", "unit": "عدد", "qty": 2, "price": 48940}, {"no": "17-2", "desc": "توريد وتركيب واختبار دائرة مخرج تليفزيون وذلك بكابلات كواكسيال 75 اوم .", "unit": "عدد", "qty": 39, "price": 1380}, {"no": "17-3", "desc": "توريد وتركيب واختبار بريزة تليفزيون داخل الحائط والسعر يشمل الشاسية واللقمة والوجه و كل ما يلزم للتركيب والتثبيت طبقا للمواصفات الفنية العامة وأصول الصناعة  .", "unit": "عدد", "qty": 39, "price": 640}]}], "drw": [{"no": "10", "title": "أعمال إنذار  الحريق Fire Alarm System", "items": [{"no": "10-1", "desc": "مخرج إنذار حريق شامل الاسلاك  النحاسية والمواسير والوصلات والاكسسوارات والعلب والتثبيت وكل ما يلزم لإتمام العمل من أعمال مدنيه أو كهربية ", "unit": "عدد", "qty": 530, "price": 1940}, {"no": "10-2", "desc": "لوحة حريق معنونة 2LOOP  مزودة بوحده الشحن Power Supply  وبطاريات وشاحن ولوحة بيان وكارت للتواصل مع أجهزة الحاسوب ومتصلة بالهاتف Auto Dialer بإدارة الدفاع المدني وكل الاكسسوارات اللازمة، وحسب المواصفات الفنية  والموضح بالرسومات", "unit": "عدد", "qty": 1, "price": 151000}, {"no": "10-3", "desc": "حساس دخاني معنون بقاعدة فصل في حالة تيار قصر Fault Isolators", "unit": "عدد", "qty": 132, "price": 2350}, {"no": "10-4", "desc": "حساس حرارة معنون بقاعدة فصل في حالة تيار قصر Fault Isolators  من النوع Rate of Rise", "unit": "عدد", "qty": 182, "price": 1870}, {"no": "10-5", "desc": "كاسر زجاجي من حركتين ", "unit": "عدد", "qty": 38, "price": 2650}, {"no": "10-6", "desc": "سارينة صوت مع فلاشر  ", "unit": "عدد", "qty": 45, "price": 2100}, {"no": "10-7", "desc": " Control module (CM) وحدة تحكم    ", "unit": "عدد", "qty": 8, "price": 3350}, {"no": "10-8", "desc": "Monitor module (MM) وحدة مراقبه ", "unit": "عدد", "qty": 125, "price": 3350}, {"no": "10-9", "desc": "كابلات ومواسير الحريق للجهاز: توريد وتركيب (مقطوعية)\nكابل نحاس مقاوم للحريق 2×1.5 مم: حوالي 4,955 م (تقديري)\nكابل مقاوم للحريق 2×2.5 مم: حوالي 395 م (تقديري)\nكابل تليفون اطفاء: حوالي 258 م (تقديري)\nماسورة قطر 25 مم: حوالي 4,950 م\nخرطوم بولي ايثيلين قطر 16 مم: حوالي 265 م (تقديري)\nالكميات مقاسة/تقديرية من رسومات البيسمنت والأرضي والأول والثاني، ولا تشمل السطح والبيسمنت الثاني (الرسومات ناقصة) ولا نسبة هالك. السعر مقطوعية: متوسط الأسعار من الأقل للأعلى + تركيب.", "unit": "مقطوعية\nكابل 1.5: 4,955 م\nكابل 2.5: 395 م\nتليفون: 258 م\nماسورة 25: 4,950 م\nخرطوم 16: 265 م", "qty": 1, "price": 623300}]}, {"no": "11", "title": "نظام المراقبة التليفزيونية IP - CCTV", "items": [{"no": "11-1", "desc": "توريد وتركيب واختبار وتشغيل مخرج بريزة بيانات من النوع RJ-45  لزوم كاميرات المراقبه والبند يشمل الكابلات ومواسير التمديدات والعلب  و التوصيل ويشمل البند لقمه البريزة  والوش والشاسيه والترقيم وكل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.", "unit": "عدد", "qty": 89, "price": 1740}, {"no": "11-2", "desc": "توريد وتركيب وتشغيل كاميرا داخلية  بنقاوة للصورة 3MP  وعدستها متغيرة و تحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند ", "unit": "عدد", "qty": 72, "price": 2720}, {"no": "11-3", "desc": "توريد وتركيب وتشغيل كاميرا خارجيه بدرجة حماية IP54 ضد الكسر و بنقاوة للصورة 5MP وعدستها متغيرة و تحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند ", "unit": "عدد", "qty": 16, "price": 13660}, {"no": "11-4", "desc": "توريد وتركيب وتشغيل كاميرا Dome  وبنقاوة للصورة 3MP وتركب بالسقف وعدستها متغيرة وتحتوي بعض الخواص مثل WDR, IRIS, BLC, Ir وكل ما يلزم لإتمام البند ", "unit": "عدد", "qty": 1, "price": 8240}, {"no": "11-5", "desc": "توريد وتركيب وإختبار وتشغيل وحدة NVR تتضمن   Workstation  ولوحة تحكم Keyboard , mouse  و السوفت وير و License مع إمكانيه تخزين الفيديوهات الخاصة بالمراقبة لمدة 30 يوم و كل ما يلزم من معدات واجهزة وحوامل و إكسسوارات للتثبيت و التشغيل ", "unit": "عدد", "qty": 4, "price": 19000}, {"no": "11-6", "desc": "توريد وتركيب وإختبار وتشغيل شاشة من النوع LED للمراقبة 40 بوصة و كل ما يلزم من حوامل و إكسسوارات للتثبيت و التشغيل", "unit": "عدد", "qty": 4, "price": 11700}]}, {"no": "12", "title": "أعمال شبكة الحاسب الآلى", "items": [{"no": "12-1", "desc": "توريد وتركيب وإختبار وتشغيل  Edge Switch -48 Port-POE \nWith Three Years Support\nSwitch ports: 48 - port 10/100/1000 POE ports\n+ 2 Port 10/100/1000 \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 76500}, {"no": "12-2", "desc": "Edge Switch -24 Port-POE توريد وتركيب وإختبار وتشغيل\nWith Three Years Support\nSwitch ports: 24 - port 10/100/1000 POE ports\n+ 2 Port 10/100/1000 \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 50880}, {"no": "12-3", "desc": "Edge Switch -24 Port توريد وتركيب وإختبار وتشغيل\nWith Three Years Support\nSwitch ports: 24 - port 10/100/1000 \n+ 2 Port 10/100/1000  \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 43800}, {"no": "12-4", "desc": "Distribution Switch -24 Portتوريد وتركيب وإختبار وتشغيل \nWith Three Years Support\nSwitch ports: 24 - port 10/100/1000 \n+ 2 x 1GE SFP \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 96500}, {"no": "12-5", "desc": "توريد وتركيب وإختبار وتشغيل Panel Patch لكابلات 6 Cat والـ Panel Patch يكون 24 خط\nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 2380}, {"no": "12-6", "desc": "توريد وتركيب وإختبار وتشغيل Panel Patch لكابلات الـ Fiber والـ Panel Patch يكون 24 خط \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 11640}, {"no": "12-7", "desc": "توريد وتركيب وإختبار وتشغيل Duplex fiber Patch Cord  الخاصة بالراك لتغذية السويتش من الـ Fiber Termination Box بطول 1 متر . كامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 620}, {"no": "12-8", "desc": "توريد وتركيب وإختبار وتشغيل  Ethernet Patch Cord(Cat6)  بطول 1 متر .\nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 220}, {"no": "12-9", "desc": "توريد وتركيب وإختبار وتشغيل راك 26U\nكامل بجميع المشتملات والمستلزمات.", "unit": "عدد", "qty": 2, "price": 28020}, {"no": "12-10", "desc": "توريد وتركيب وإختبار وتشغيل عدد 1 بريزة اشارة للحاسب الآلى زوجية  : \nFace plate with one cat 6 socket\nويجب أن تكون البريزة ملائمة لنظام الحاسب الآلى بالمبنى ، وملائمة للنظام المورد وفق الموضح فى الملاحظات أعلاه.كامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 2, "price": 1660}, {"no": "16-12", "desc": "تركيب عدد 1 بريزة اشارة للحاسب الآلى فردية  : \nFace plate with one cat 6 socket\nويجب أن تكون البريزة ملائمة لنظام الحاسب الآلى بالمبنى ، وملائمة للنظام المورد وفق الموضح فى الملاحظات أعلاه. \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 10, "price": 350}, {"no": "12-11", "desc": "تمديد كابلات الإشارة Cat 6 من الراك الى مخارج الحاسب الآلى الموجودة بغرفة الانظمة ومن الراك الى مخارج الحاسب الآلى الموضحة فى الرسومات . مع العلم أنه سيمد كابل الى كل مخرج إشارة داخل خراطيم  مدفون بالارض، وذلك من الراك  وحتى مخارج الإشارة على أن يتم مد كابل إشارة الى كل لقمة معلومات .   \nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 38, "price": 2340}]}, {"no": "13", "title": "أعمال الصوتيات ونظام الأخلاء", "items": [{"no": "13-1", "desc": "توريد وتركيب واختبار وتشغيل مخرج سماعة  والبند يشمل الكابلات ومواسير والتمديدات والعلب والتوصيل وكل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.", "unit": "عدد", "qty": 92, "price": 1900}, {"no": "13-2", "desc": "Power Ampilfer 240 w ", "unit": "عدد", "qty": 1, "price": 32300}, {"no": "13-3", "desc": "Audio controller matrix ", "unit": "عدد", "qty": 1, "price": 46000}, {"no": "13-4", "desc": "Desktop Mic  ", "unit": "عدد", "qty": 2, "price": 5150}, {"no": "13-5", "desc": "wireless Mic", "unit": "عدد", "qty": 1, "price": 10100}, {"no": "13-6", "desc": "wireless Mic. Receiver", "unit": "عدد", "qty": 1, "price": 13500}, {"no": "13-7", "desc": "Media player ,FM tuner ,CD/mp3 ,SD card ,USB memory ", "unit": "عدد", "qty": 1, "price": 9100}, {"no": "13-8", "desc": "Interface module with Fire Alarm system , I/O Alarm module with recordable message for voice evacuations.", "unit": "عدد", "qty": 1, "price": 41000}, {"no": "13-9", "desc": "Sound system Rack ", "unit": "عدد", "qty": 1, "price": 18000}, {"no": "13-10", "desc": "Celling Dual  Cone loud speaker 3-6 watt ", "unit": "عدد", "qty": 92, "price": 2030}]}, {"no": "14", "title": "نظام  Triple Play", "items": [{"no": "14-1", "desc": "توريد وتركيب وتشغيل وحدة OLT (optical line terminal) للربط بين الشبكة الخارجيه والداخليه والبند يشكل كافة الاعمال اللازمة للتشغيل بكفاءة تامة وحسب الموضح بالرسومات وطبقاً لتعليمات جهاز تنظيم الاتصالات.", "unit": "عدد", "qty": 2, "price": 206000}, {"no": "14-2", "desc": "توريد وتركيب وتشغيل لوحة التيار الخفيف (ONT)  وتحتوى 1x12 Ports ethernet والبند يشمل كابلات الألياف الضوئية والعلب ومواسير التمديدات وحوامل الكابلات و التثبيت والتوصيل والتأريج والترقيم و كل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.", "unit": "عدد", "qty": 38, "price": 14440}, {"no": "14-3", "desc": "توريد وتركيب وتشغيل لوحة توزيع لكابلات الألياف الضوئية  بالأدوار مرجع (ODF) والبند يشمل كابلات الألياف الضوئية والعلب ومواسير التمديدات وحوامل الكابلات و التثبيت والتوصيل والتأريج والترقيم و كل ما يلزم من إكسسوارات لإتمام النظام وفقاً للمواصفات الفنية وحسب الموضح بالرسومات.", "unit": "عدد", "qty": 4, "price": 19740}, {"no": "14-4", "desc": "توريد وتركيب وتشغيل  راك رئيسى للاتصالات (Fiber Optic main rack) كاملة بغرفة الانظمة بالدور الأول لخدمات Triple Play (IPTV - Data - Tel) على ان يشمل جميع المثبتات اللازمه لانهاء الاعمال طبقا  للمواصفات ومخططات التنفيذ واصول الصناعة ويجب الا يقل الراك عن (24U) ويجب ان يشمل الراك على (2 vertical Pdu), ومكان ل(Fiber optics patch panel) و (patch panel IDF) بسعه مناسبة ويكون الراك مزود بفتحات تهوية والبند يشمل جميع الاكسسوارات اللازمه وكل ما يلزم لنهو العمل نهوا تاما طبقا  للمواصفات الفنية  والكود المصرى والمخططات المعتمده واصول الصناعه وتعليمات الاستشارى وتعليمات الجهاز القومى للتنظيم", "unit": "عدد", "qty": 4, "price": 38800}, {"no": "14-5", "desc": "تركيب واختبار لوحة للاتصالات بالوحدة التجارية . بها مكان لتركيب جهاز ONU (جهاز ONU خارج نطاق المقايسة ) على ان لا تقل  ابعاد اللوحه عن 40سم * 40سم * 12سم  بسمك لا يقل عن 1 مم على ان يشمل البند (2) مصدر كهربا ومكان ل (fiber termination box) واللوحة تكون مزودة بفتحات تهوية والبند يشمل جميع الاكسسوارات اللازمة  وكل ما يلزم لاتمام العمل  على الوجه الاكمل طبقا للمواصفات الفنية والكود المصرى والمخططات المعتمدة واصول الصناعه وتعليمات الاستشارى وتعليمات الجهاز القومى لتنظيم الاتصالات (NTRA)  ", "unit": "عدد", "qty": 38, "price": 5260}]}, {"no": "15", "title": "أعمال وخدات عدم انقطاع التيار    UPS SYSTEM", "items": [{"no": "15-1", "desc": "توريد وتركيب واختبارب تركيب UPS قدرة 6 كيلو فولت أمبير 220 فولت ", "unit": "عدد", "qty": 1, "price": 250000}]}, {"no": "16", "title": "نظام الكشف عن غاز احادى اكسيد الكربون", "items": [{"no": "16-1", "desc": "بالعدد تركيب اللوحة الذكية  Addressable CO Control Panel  للمراقبة و للتحكم  فى  اجهزة و مكونات نظام  الكشف عن تركيز غاز احادى اكسيد الكربون داخل الجراج ويتم عرض قيم كل منطقة على الشاشة وتحديثها كل 10 ثوانى .\nCO  16 Addr. CO Panel   1 Zone   16 Device\nوتركب اللوحة بغرفة الأنظمة  بالمول أو مكان تواجد فرد الأمن كما هو موضح بالرسومات.\nكامل بجميع المشتملات والمستلزمات  ", "unit": null, "qty": 1, "price": 51000}, {"no": "16-2", "desc": "بالعدد تركيب وحده  Interface module للتحكم فى تهوية الجراج فى حالة زيادة نسبة تركيز غاز احادى اكسيد الكربون عن مستوى معين محدد مسبقا فى كل منطقة.", "unit": "عدد", "qty": 2, "price": 4550}, {"no": "16-3", "desc": "تركيب نبيطة ذكية  Addressable Carbon Monoxide Detectors   تستشعر بإرتفاع نسبة تركيز اول اكسيد الكربون فى الهواء بداخل الجراج و تركب هذه النبائط فى االماكن الموضحة فى الرسم كامل بجميع المشتمالت والمستلزمات", "unit": "عدد", "qty": 44, "price": 7600}, {"no": "16-4", "desc": "Sensor : Electro-chemical \nCoverage : 300m2\nTemperature : -20°C to +60°C\nOperating Voltage : 17-28 Vdc\nIngress Protection : IP54\nSensor Lifetime : 5 years maximum", "unit": "عدد", "qty": 44, "price": 4200}, {"no": "16-5", "desc": "تركيب سرينة إنذار تركب داخليا Conventional Raptor Sounder\nللعمل وفق التعليمات من لوحة التحكم Addressable CO Control Panel الذكية\nالموردة .\nوتعمل السرينة عند عمل أى من نبائط اإلستشعار السابق توصيفها و زيادة نسبة تركيز\nالغاز co عن مستوى معين محدد مسبقا.\nو تركب هذه السرينة كما هو موضح بالرسم\nكامل بجميع المشتملات والمستلزمات", "unit": "عدد", "qty": 44, "price": 2700}, {"no": "16-6", "desc": "المطلوب  مد شبكة كابلات توصيل وربط مكونات نظام الكشف عن غاز احادى اكسيد الكربون ومساحة المقطع وفق متطلبات الشركة المصنعة لمكونات النظام ، أو 1.5 مم2 شعرعلى الاقل وتتم المحاسبة وفق عدد المخارج بالشبكة.\nكامل بجميع المشتمالت والمستلزمات", "unit": "عدد", "qty": 1, "price": 39000}]}, {"no": "17", "title": "الدش المركزى  MATV system", "items": [{"no": "17-1", "desc": "توريد وتركيب واختبار الدش المركزي على ان يحتوي علي : \n• عدد 1 طبق بقطر لا يقل عن 120 سم كامل بجميع المكونات والأكسسوارات اللازمة للتركيب ومحمل علية LNB الخاصة بكل طبق \n• وحدات تقوية الأشارة اللازمة\n• وحدات التوزيع اللازمة للنظام \nوالسعر يشمل Passive IF  multi switch& AMPLIFER والسعر يشمل الكابلات بالصواعد  بين Multi switches وكل ما يلزم علي أن يحقق النظام استقبال جميع القنوات  و وتحقيق وصول الاشارة لجميع المخارج بما لا يقل عن 70 ديسبل وجميع أدوات التثبيت والتركيب طبقاً للمواصفات الفنية العامة علي أن يتم اعتماد النظام بالكامل قبل التوريد.", "unit": "عدد", "qty": 2, "price": 48940}, {"no": "17-2", "desc": "توريد وتركيب واختبار دائرة مخرج تليفزيون وذلك بكابلات كواكسيال 75 اوم .", "unit": "عدد", "qty": 39, "price": 1380}, {"no": "17-3", "desc": "توريد وتركيب واختبار بريزة تليفزيون داخل الحائط والسعر يشمل الشاسية واللقمة والوجه و كل ما يلزم للتركيب والتثبيت طبقا للمواصفات الفنية العامة وأصول الصناعة  .", "unit": "عدد", "qty": 39, "price": 640}]}]};let mode='drw',sec=0;
-const f=n=>Math.round(n).toLocaleString('en-US');
-function render(){const S=D[mode];
- let g=0;S.forEach(s=>s.items.forEach(i=>g+=i.qty*i.price));
- document.getElementById('grand').textContent=f(g)+' ج.م';
- document.getElementById('tabs').innerHTML=S.map((s,k)=>`<button class="${k==sec?'on':''}" onclick="sec=${k};render()">${s.no}. ${s.title.trim().split(/\s{2,}|\s(?=[A-Z])/)[0]}</button>`).join('');
- const s=S[sec];let t=0;
- document.getElementById('list').innerHTML=`<div class="sec">${s.title}</div>`+s.items.map(i=>{const v=i.qty*i.price;t+=v;
- return `<div class="card"><span class="no">${i.no}</span><p>${i.desc}</p><div class="row"><span>الكمية: <b>${f(i.qty)}</b> ${i.unit||''}</span><span>سعر الوحدة: <b>${f(i.price)}</b></span></div><div class="row"><span>الإجمالي</span><b>${f(v)}</b></div></div>`}).join('')+`<div class="tot" style="background:#1e3a8a"><span>إجمالي القسم</span><span>${f(t)} ج.م</span></div>`}
-q1.onclick=()=>{mode='drw';q1.className='on';q2.className='';render()};
-q2.onclick=()=>{mode='orig';q2.className='on';q1.className='';render()};
-render();
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const num=t=>parseFloat(String(t).replace(/[^\d.]/g,''))||0;
+function curr(v){return v+' <span class="total-currency">ج.م</span>'}
+function recalc(){let g=0;document.querySelectorAll('table[data-section]').forEach(t=>{let s=0;t.querySelectorAll('tbody tr').forEach(r=>{const q=num(r.querySelector('.qty-value').textContent),p=num(r.querySelector('.unit-price').textContent),v=q*p;r.querySelector('.line-total').innerHTML=curr(fmt(v));s+=v});t.querySelector('.section-total').innerHTML=curr(fmt(s));const sv=document.querySelector('.summary-val[data-section="'+t.dataset.section+'"]');if(sv)sv.innerHTML=curr(fmt(s));g+=s});document.getElementById('grand-total').innerHTML=curr(fmt(g))}
+function changeQty(b,d){const s=b.parentNode.querySelector('.qty-value');s.textContent=Math.max(0,num(s.textContent)+d);recalc()}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('unit-price'))recalc()});
+recalc();
 </script></body></html>
