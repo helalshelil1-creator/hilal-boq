@@ -1,2 +1,2 @@
 # hilal-boq
-Static BOQ viewer (provisional prices).
+Mirror of the BOQ page at hiilal.vercel.app/boq/ (provisional prices).
